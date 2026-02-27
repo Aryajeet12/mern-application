@@ -1,42 +1,61 @@
 import express from "express";
 import mongoose from "mongoose";
 import expressLayouts from "express-ejs-layouts";
+import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
+
+dotenv.config();
+
 const app = express();
+
+// ─── Fix __dirname for ES Modules ──────────────────────────────
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// ─── EJS + Layout Setup ─────────────────────────────────────────
 app.use(expressLayouts);
 app.set("layout", "layout");
 app.set("view engine", "ejs");
-app.use(express.static("public"));
+app.set("views", path.join(__dirname, "views"));
+
+// ─── Middleware ─────────────────────────────────────────────────
+app.use(express.static(path.join(__dirname, "public")));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-import dotenv from "dotenv";
-dotenv.config();
+
+// ─── MongoDB Connection ─────────────────────────────────────────
 const dbConnect = async () => {
   await mongoose.connect(process.env.MONGO_URI);
 };
+
+// ─── Start Server ───────────────────────────────────────────────
 const startServer = async () => {
   await dbConnect();
   app.listen(8080, () => console.log("Server started"));
 };
 
-// ─── Product Schema & Model ───────────────────────────────────────────────────
+// ─── Product Schema ─────────────────────────────────────────────
 const productSchema = mongoose.Schema({
   name: { type: String, required: true },
   description: { type: String, required: true },
   price: { type: Number, required: true },
   imageurl: { type: String, required: true },
 });
+
 const productModel = mongoose.model("products", productSchema);
 
-// ─── User Schema & Model ──────────────────────────────────────────────────────
+// ─── User Schema ────────────────────────────────────────────────
 const userSchema = mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true },
   age: { type: Number, required: true },
   role: { type: String, required: true },
 });
+
 const userModel = mongoose.model("users", userSchema);
 
-// ─── Product Routes ───────────────────────────────────────────────────────────
+// ─── Product Routes ────────────────────────────────────────────
 app.get("/", async (req, res) => {
   const products = await productModel.find();
   res.render("index", { products });
@@ -51,7 +70,7 @@ app.post("/save", async (req, res) => {
   res.redirect("/");
 });
 
-// ─── User Routes — ZAROORI: /:id routes se PEHLE likhna ──────────────────────
+// ─── User Routes ───────────────────────────────────────────────
 app.get("/users", async (req, res) => {
   const users = await userModel.find();
   res.render("users", { users });
@@ -67,7 +86,7 @@ app.post("/users/save", async (req, res) => {
 });
 
 app.get("/users/:id/edit", async (req, res) => {
-  const user = await userModel.findOne({ _id: req.params.id });
+  const user = await userModel.findById(req.params.id);
   res.render("user-edit", { user });
 });
 
@@ -81,9 +100,9 @@ app.get("/users/:id/delete", async (req, res) => {
   res.redirect("/users");
 });
 
-// ─── Product /:id Routes — NEECHE rakhna zaroori ─────────────────────────────
+// ─── Product :id Routes ─────────────────────────────────────────
 app.get("/:id/edit", async (req, res) => {
-  const product = await productModel.findOne({ _id: req.params.id });
+  const product = await productModel.findById(req.params.id);
   res.render("edit", { product });
 });
 
@@ -97,4 +116,5 @@ app.get("/:id/delete", async (req, res) => {
   res.redirect("/");
 });
 
+// ─── Start ─────────────────────────────────────────────────────
 startServer();
