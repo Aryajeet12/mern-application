@@ -1,7 +1,7 @@
 {
   "name": "ejs",
   "version": "1.0.0",
-  "description": "",
+  "description": "��#\u0000 \u0000n\u0000o\u0000d\u0000e\u0000-\u0000e\u0000j\u0000s\u0000\r\u0000 \u0000# mern-application",
   "type": "module",
   "main": "index.js",
   "scripts": {
@@ -15,6 +15,14 @@
     "ejs": "^4.0.1",
     "express": "^5.2.1",
     "express-ejs-layouts": "^2.5.1",
-    "mongoose": "^9.2.2"
-  }
+    "mongoose": "^9.2.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/satyam-ku/node-ejs.git"
+  },
+  "bugs": {
+    "url": "https://github.com/satyam-ku/node-ejs/issues"
+  },
+  "homepage": "https://github.com/satyam-ku/node-ejs#readme"
 }
